@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca Virtual — Acervo Clássico</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1008;
+    --parchment: #f5ede0;
+    --parchment-dark: #ecdcc8;
+    --amber: #c8813a;
+    --amber-deep: #9e5f1e;
+    --amber-light: #e8a96a;
+    --red: #8b2020;
+    --green: #1e5c2a;
+    --cream: #faf5ec;
+    --shadow: rgba(26,16,8,0.15);
+    --shadow-deep: rgba(26,16,8,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, #2a1a0a 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, #1e0e04 0%, transparent 60%);
+  }
+
+  /* ─── HEADER ──────────────────────────────────── */
+  header {
+    background: linear-gradient(160deg, #2e1a08 0%, #1a0d03 40%, #0f0702 100%);
+    border-bottom: 2px solid var(--amber);
+    padding: 1.4rem 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8813a' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .logo-icon {
+    width: 56px; height: 56px;
+    background: var(--amber);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(200,129,58,0.4);
+  }
+
+  .logo-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 900;
+    color: var(--amber-light);
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+
+  .logo-text p {
+    font-size: 0.9rem;
+    color: rgba(232,169,106,0.65);
+    font-style: italic;
+    margin-top: 0.2rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── STATS BAR ────────────────────────────────── */
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: rgba(200,129,58,0.12);
+    border: 1px solid rgba(200,129,58,0.25);
+    border-radius: 6px;
+    padding: 0.45rem 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--amber-light);
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    color: rgba(232,169,106,0.7);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ─── MAIN LAYOUT ──────────────────────────────── */
+  .main {
+    flex: 1;
+    min-height: 0;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.25rem 2rem 1.25rem;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  /* ─── SIDEBAR / FILTERS ────────────────────────── */
+  .sidebar {
+    background: var(--parchment);
+    border-radius: 10px;
+    padding: 1.5rem;
+    border: 1px solid var(--parchment-dark);
+    overflow-y: auto;
+    height: 100%;
+    box-shadow: 0 8px 32px var(--shadow-deep), inset 0 1px 0 rgba(255,255,255,0.6);
+    background-image: linear-gradient(135deg, #faf5ec 0%, #f0e3cc 100%);
+  }
+
+  .sidebar h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--amber-deep);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--parchment-dark);
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+
+  .filter-section { margin-bottom: 1.4rem; }
+
+  .filter-section label {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber-deep);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  .filter-section input,
+  .filter-section select {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--parchment-dark);
+    border-radius: 5px;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .filter-section input:focus,
+  .filter-section select:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 2px rgba(200,129,58,0.2);
+  }
+
+  .btn-reset {
+    width: 100%;
+    padding: 0.55rem;
+    background: var(--amber);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 0.5rem;
+  }
+
+  .btn-reset:hover { background: var(--amber-deep); transform: translateY(-1px); }
+  .btn-reset:active { transform: translateY(0); }
+
+  /* ─── VIEW TOGGLES ────────────────────────── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .result-count {
+    font-size: 0.85rem;
+    color: rgba(232,169,106,0.8);
+    font-style: italic;
+  }
+
+  .view-btns {
+    display: flex; gap: 0.4rem;
+  }
+
+  .view-btn {
+    padding: 0.4rem 0.9rem;
+    border-radius: 5px;
+    border: 1px solid rgba(200,129,58,0.35);
+    background: transparent;
+    color: rgba(232,169,106,0.7);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+
+  .view-btn.active,
+  .view-btn:hover {
+    background: rgba(200,129,58,0.2);
+    border-color: var(--amber);
+    color: var(--amber-light);
+  }
+
+  /* ─── GRID VIEW ────────────────────────────────── */
+  #books-container.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.2rem;
+  }
+
+  /* ─── LIST VIEW ────────────────────────────────── */
+  #books-container.list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  /* ─── BOOK CARD (GRID) ─────────────────────────── */
+  .book-card {
+    background: var(--parchment);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--parchment-dark);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    box-shadow: 0 4px 12px var(--shadow);
+    background-image: linear-gradient(160deg, #faf5ec 0%, #f0e3cc 100%);
+    position: relative;
+  }
+
+  .book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px var(--shadow-deep);
+  }
+
+  .book-spine {
+    height: 8px;
+    background: var(--genre-color, var(--amber));
+  }
+
+  .book-body {
+    padding: 1rem 0.9rem 0.8rem;
+  }
+
+  .book-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .book-author {
+    font-size: 0.82rem;
+    color: var(--amber-deep);
+    font-style: italic;
+    margin-bottom: 0.55rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .book-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .tag-genre {
+    background: rgba(200,129,58,0.15);
+    color: var(--amber-deep);
+    border: 1px solid rgba(200,129,58,0.3);
+  }
+
+  .tag-formato {
+    background: rgba(30,92,42,0.1);
+    color: var(--green);
+    border: 1px solid rgba(30,92,42,0.2);
+  }
+
+  .tag-idioma {
+    background: rgba(26,16,8,0.07);
+    color: #5a3e25;
+    border: 1px solid rgba(26,16,8,0.12);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .status-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+
+  .status-badge.disponivel { color: var(--green); }
+  .status-badge.disponivel::before { background: var(--green); box-shadow: 0 0 4px var(--green); }
+  .status-badge.emprestado { color: var(--red); }
+  .status-badge.emprestado::before { background: var(--red); }
+
+  .book-year {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    font-size: 0.7rem;
+    color: rgba(158,95,30,0.6);
+    font-style: italic;
+  }
+
+  /* ─── BOOK ROW (LIST) ──────────────────────────── */
+  .book-row {
+    background: var(--parchment);
+    border-radius: 7px;
+    padding: 0.75rem 1.1rem;
+    display: grid;
+    grid-template-columns: 3fr 2fr 1fr 1fr 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid var(--parchment-dark);
+    transition: box-shadow 0.2s, background 0.2s;
+    cursor: pointer;
+    background-image: linear-gradient(90deg, #faf5ec 0%, #f5eadb 100%);
+    border-left: 4px solid var(--genre-color, var(--amber));
+  }
+
+  .book-row:hover {
+    background-image: linear-gradient(90deg, #f5eadb 0%, #ece0cc 100%);
+    box-shadow: 0 4px 16px var(--shadow);
+  }
+
+  .book-row .book-title { font-size: 0.95rem; -webkit-line-clamp: 1; }
+  .book-row .book-author { font-size: 0.85rem; margin-bottom: 0; }
+
+  .list-header {
+    display: grid;
+    grid-template-columns: 3fr 2fr 1fr 1fr 1fr auto;
+    gap: 1rem;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(232,169,106,0.6);
+    font-weight: 600;
+  }
+
+  /* ─── MODAL ────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,5,0,0.8);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--parchment);
+    background-image: linear-gradient(135deg, #faf5ec 0%, #ecdcc8 100%);
+    border-radius: 12px;
+    max-width: 520px;
+    width: 100%;
+    border: 1px solid var(--parchment-dark);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    overflow: hidden;
+    animation: modalIn 0.25s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.95) translateY(10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-spine {
+    height: 10px;
+    background: var(--modal-color, var(--amber));
+  }
+
+  .modal-content { padding: 1.8rem; }
+
+  .modal-id {
+    font-size: 0.75rem;
+    color: rgba(158,95,30,0.5);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.3rem;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+
+  .modal-author {
+    font-size: 1.05rem;
+    color: var(--amber-deep);
+    font-style: italic;
+    margin-bottom: 1.2rem;
+  }
+
+  .modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .modal-field label {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber-deep);
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+
+  .modal-field span {
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .modal-close {
+    width: 100%;
+    padding: 0.65rem;
+    background: var(--ink);
+    color: var(--amber-light);
+    border: none;
+    border-radius: 6px;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .modal-close:hover { background: #2e1a08; }
+
+  /* ─── EMPTY STATE ──────────────────────────────── */
+  .empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 4rem 2rem;
+    color: rgba(232,169,106,0.5);
+  }
+
+  .empty-state p { font-size: 1.2rem; font-style: italic; }
+
+  /* ─── PAGINATION ───────────────────────────────── */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .page-btn {
+    padding: 0.4rem 0.85rem;
+    border-radius: 5px;
+    border: 1px solid rgba(200,129,58,0.3);
+    background: transparent;
+    color: rgba(232,169,106,0.7);
+    cursor: pointer;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+
+  .page-btn:hover {
+    background: rgba(200,129,58,0.15);
+    color: var(--amber-light);
+    border-color: var(--amber);
+  }
+
+  .page-btn.active {
+    background: var(--amber);
+    color: white;
+    border-color: var(--amber);
+    font-weight: 700;
+  }
+
+  .page-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* ─── RESULTS PANEL ───────────────────────────── */
+  .results-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .results-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 0.5rem;
+    min-height: 0;
+  }
+
+  /* ─── SCROLLBAR ────────────────────────────────── */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #1a0d03; }
+  ::-webkit-scrollbar-thumb { background: #4a2e10; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--amber-deep); }
+
+  @media (max-width: 900px) {
+    html, body { overflow: auto; height: auto; }
+    .main { grid-template-columns: 1fr; overflow: visible; height: auto; flex: none; }
+    .results-panel { height: auto; overflow: visible; }
+    .results-scroll { overflow: visible; height: auto; }
+    .sidebar { height: auto; overflow: visible; }
+    .book-row { grid-template-columns: 1fr; gap: 0.3rem; }
+    .list-header { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-row">
+      <div class="logo-icon">📚</div>
+      <div class="logo-text">
+        <h1>Biblioteca Virtual</h1>
+        <p>Acervo Clássico — Projeto Gutenberg</p>
+      </div>
+    </div>
+    <div class="stats-bar" id="statsBar">
+      <div class="stat"><span class="stat-num" id="statTotal">250</span><span class="stat-label">Volumes</span></div>
+      <div class="stat"><span class="stat-num" id="statDisponivel">–</span><span class="stat-label">Disponíveis</span></div>
+      <div class="stat"><span class="stat-num" id="statEmprestado">–</span><span class="stat-label">Emprestados</span></div>
+      <div class="stat"><span class="stat-num">20</span><span class="stat-label">Títulos únicos</span></div>
+      <div class="stat"><span class="stat-num">11</span><span class="stat-label">Gêneros</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h2>🔍 Filtros</h2>
+
+    <div class="filter-section">
+      <label>Buscar</label>
+      <input type="text" id="searchInput" placeholder="Título ou autor…">
+    </div>
+
+    <div class="filter-section">
+      <label>Gênero</label>
+      <select id="genreFilter">
+        <option value="">Todos os gêneros</option>
+        <option>Aventura</option>
+        <option>Drama</option>
+        <option>Fantasia</option>
+        <option>Ficção Científica</option>
+        <option>Filosofia</option>
+        <option>Novela</option>
+        <option>Poesia</option>
+        <option>Política</option>
+        <option>Romance</option>
+        <option>Teatro</option>
+        <option>Terror</option>
+      </select>
+    </div>
+
+    <div class="filter-section">
+      <label>Idioma</label>
+      <select id="idiomaFilter">
+        <option value="">Todos os idiomas</option>
+        <option>Alegado domínio público</option>
+        <option>Espanhol</option>
+        <option>Francês</option>
+        <option>Grego</option>
+        <option>Inglês</option>
+        <option>Italiano</option>
+      </select>
+    </div>
+
+    <div class="filter-section">
+      <label>Formato</label>
+      <select id="formatoFilter">
+        <option value="">Todos os formatos</option>
+        <option>EPUB</option>
+        <option>HTML</option>
+        <option>MOBI</option>
+        <option>PDF</option>
+      </select>
+    </div>
+
+    <div class="filter-section">
+      <label>Status</label>
+      <select id="statusFilter">
+        <option value="">Todos</option>
+        <option value="Disponível">Disponível</option>
+        <option value="Emprestado">Emprestado</option>
+      </select>
+    </div>
+
+    <div class="filter-section">
+      <label>Ordenar por</label>
+      <select id="sortFilter">
+        <option value="id">ID</option>
+        <option value="title">Título (A–Z)</option>
+        <option value="author">Autor (A–Z)</option>
+        <option value="year">Ano (antigo)</option>
+        <option value="year-desc">Ano (recente)</option>
+      </select>
+    </div>
+
+    <button class="btn-reset" onclick="resetFilters()">↺ Limpar Filtros</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="results-panel">
+    <div class="toolbar">
+      <span class="result-count" id="resultCount"></span>
+      <div class="view-btns">
+        <button class="view-btn active" id="btnGrid" onclick="setView('grid')" title="Grade">⊞</button>
+        <button class="view-btn" id="btnList" onclick="setView('list')" title="Lista">☰</button>
+      </div>
+    </div>
+
+    <div class="results-scroll">
+    <div id="listHeaderRow" class="list-header" style="display:none">
+      <span>Título / Autor</span>
+      <span>Gênero</span>
+      <span>Idioma</span>
+      <span>Formato</span>
+      <span>Ano</span>
+      <span>Status</span>
+    </div>
+      <div id="books-container" class="grid"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-spine" id="modalSpine"></div>
+    <div class="modal-content">
+      <div class="modal-id" id="modalId"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-author" id="modalAuthor"></div>
+      <div class="modal-grid">
+        <div class="modal-field"><label>Gênero</label><span id="modalGenre"></span></div>
+        <div class="modal-field"><label>Idioma</label><span id="modalIdioma"></span></div>
+        <div class="modal-field"><label>Formato</label><span id="modalFormato"></span></div>
+        <div class="modal-field"><label>Ano</label><span id="modalAno"></span></div>
+        <div class="modal-field"><label>Fonte</label><span id="modalFonte"></span></div>
+        <div class="modal-field"><label>Status</label><span id="modalStatus"></span></div>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BOOKS = [{"ID":1,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":2,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":3,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":4,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":5,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":6,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":7,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":8,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":9,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":10,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":11,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":12,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":13,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":14,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":15,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":16,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":17,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":18,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":19,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":20,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":21,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":22,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":23,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":24,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":25,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":26,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":27,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":28,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":29,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":30,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":31,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":32,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":33,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":34,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":35,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":36,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":37,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":38,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":39,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":40,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":41,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":42,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":43,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":44,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":45,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":46,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":47,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":48,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":49,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":50,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":51,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":52,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":53,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":54,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":55,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":56,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":57,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":58,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":59,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":60,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":61,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":62,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":63,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":64,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":65,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":66,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":67,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":68,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":69,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":70,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":71,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":72,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":73,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":74,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":75,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":76,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":77,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":78,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":79,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":80,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":81,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":82,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":83,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":84,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":85,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":86,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":87,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":88,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":89,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":90,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":91,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":92,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":93,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":94,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":95,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":96,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":97,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":98,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":99,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":100,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":101,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":102,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":103,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":104,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":105,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":106,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":107,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":108,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":109,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":110,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":111,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":112,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":113,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":114,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":115,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":116,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":117,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":118,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":119,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":120,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":121,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":122,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":123,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":124,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":125,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":126,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":127,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":128,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":129,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":130,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":131,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":132,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":133,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":134,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":135,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":136,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":137,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":138,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":139,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":140,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":141,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":142,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":143,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":144,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":145,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":146,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":147,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":148,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":149,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":150,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":151,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":152,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":153,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":154,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":155,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":156,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":157,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":158,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":159,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":160,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":161,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":162,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":163,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":164,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":165,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":166,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":167,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":168,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":169,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":170,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":171,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":172,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":173,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":174,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":175,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":176,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":177,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":178,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":179,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":180,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":181,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":182,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":183,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":184,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":185,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":186,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":187,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":188,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":189,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":190,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":191,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":192,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":193,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":194,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":195,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":196,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":197,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":198,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":199,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":200,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":201,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":202,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":203,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":204,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":205,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":206,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":207,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":208,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":209,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":210,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":211,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":212,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":213,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":214,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":215,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":216,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":217,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":218,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":219,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":220,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":221,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":222,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":223,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":224,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":225,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":226,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":227,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"PDF","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":228,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":229,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":230,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":231,"Título":"A Máquina do Tempo","Autor":"H. G. Wells","Ano":1895,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":232,"Título":"O Retrato de Dorian Gray","Autor":"Oscar Wilde","Ano":1890,"Idioma":"Inglês","Gênero":"Drama","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":233,"Título":"Hamlet","Autor":"William Shakespeare","Ano":1603,"Idioma":"Inglês","Gênero":"Teatro","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":234,"Título":"Macbeth","Autor":"William Shakespeare","Ano":1606,"Idioma":"Inglês","Gênero":"Teatro","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":235,"Título":"Romeu e Julieta","Autor":"William Shakespeare","Ano":1597,"Idioma":"Inglês","Gênero":"Drama","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":236,"Título":"A Metamorfose","Autor":"Franz Kafka","Ano":1915,"Idioma":"Alegado domínio público","Gênero":"Novela","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":237,"Título":"Vinte Mil Léguas Submarinas","Autor":"Jules Verne","Ano":1870,"Idioma":"Francês","Gênero":"Ficção Científica","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":238,"Título":"Viagem ao Centro da Terra","Autor":"Jules Verne","Ano":1864,"Idioma":"Francês","Gênero":"Aventura","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":239,"Título":"O Príncipe","Autor":"Nicolau Maquiavel","Ano":1532,"Idioma":"Italiano","Gênero":"Política","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":240,"Título":"A República","Autor":"Platão","Ano":-380,"Idioma":"Grego","Gênero":"Filosofia","Formato":"HTML","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":241,"Título":"Dom Quixote","Autor":"Miguel de Cervantes","Ano":1605,"Idioma":"Espanhol","Gênero":"Romance","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":242,"Título":"Orgulho e Preconceito","Autor":"Jane Austen","Ano":1813,"Idioma":"Inglês","Gênero":"Romance","Formato":"EPUB","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":243,"Título":"Drácula","Autor":"Bram Stoker","Ano":1897,"Idioma":"Inglês","Gênero":"Terror","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":244,"Título":"Frankenstein","Autor":"Mary Shelley","Ano":1818,"Idioma":"Inglês","Gênero":"Ficção Científica","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":245,"Título":"Os Miseráveis","Autor":"Victor Hugo","Ano":1862,"Idioma":"Francês","Gênero":"Drama","Formato":"MOBI","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":246,"Título":"A Divina Comédia","Autor":"Dante Alighieri","Ano":1320,"Idioma":"Italiano","Gênero":"Poesia","Formato":"HTML","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":247,"Título":"Moby Dick","Autor":"Herman Melville","Ano":1851,"Idioma":"Inglês","Gênero":"Aventura","Formato":"PDF","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":248,"Título":"A Ilha do Tesouro","Autor":"Robert Louis Stevenson","Ano":1883,"Idioma":"Inglês","Gênero":"Aventura","Formato":"EPUB","Status":"Disponível","Fonte":"Projeto Gutenberg"},{"ID":249,"Título":"O Conde de Monte Cristo","Autor":"Alexandre Dumas","Ano":1844,"Idioma":"Francês","Gênero":"Aventura","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"},{"ID":250,"Título":"Alice no País das Maravilhas","Autor":"Lewis Carroll","Ano":1865,"Idioma":"Inglês","Gênero":"Fantasia","Formato":"MOBI","Status":"Emprestado","Fonte":"Projeto Gutenberg"}];
+
+const GENRE_COLORS = {
+  'Aventura':         '#2e7d32',
+  'Drama':            '#6a1a6a',
+  'Fantasia':         '#1565c0',
+  'Ficção Científica':'#00695c',
+  'Filosofia':        '#4a2e00',
+  'Novela':           '#7b3f00',
+  'Poesia':           '#880e4f',
+  'Política':         '#b71c1c',
+  'Romance':          '#c8813a',
+  'Teatro':           '#283593',
+  'Terror':           '#1a1a1a',
+};
+
+const PER_PAGE = 24;
+let currentPage = 1;
+let currentView = 'grid';
+let filtered = [...BOOKS];
+
+// ── INIT ──────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const disp = BOOKS.filter(b => b.Status === 'Disponível').length;
+  document.getElementById('statDisponivel').textContent = disp;
+  document.getElementById('statEmprestado').textContent = BOOKS.length - disp;
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+  document.getElementById('genreFilter').addEventListener('change', applyFilters);
+  document.getElementById('idiomaFilter').addEventListener('change', applyFilters);
+  document.getElementById('formatoFilter').addEventListener('change', applyFilters);
+  document.getElementById('statusFilter').addEventListener('change', applyFilters);
+  document.getElementById('sortFilter').addEventListener('change', applyFilters);
+  render();
+});
+
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const genre = document.getElementById('genreFilter').value;
+  const idioma = document.getElementById('idiomaFilter').value;
+  const formato = document.getElementById('formatoFilter').value;
+  const status = document.getElementById('statusFilter').value;
+  const sort = document.getElementById('sortFilter').value;
+
+  filtered = BOOKS.filter(b => {
+    if (q && !b['Título'].toLowerCase().includes(q) && !b['Autor'].toLowerCase().includes(q)) return false;
+    if (genre && b['Gênero'] !== genre) return false;
+    if (idioma && b['Idioma'] !== idioma) return false;
+    if (formato && b['Formato'] !== formato) return false;
+    if (status && b['Status'] !== status) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (sort === 'title') return a['Título'].localeCompare(b['Título'], 'pt');
+    if (sort === 'author') return a['Autor'].localeCompare(b['Autor'], 'pt');
+    if (sort === 'year') return a['Ano'] - b['Ano'];
+    if (sort === 'year-desc') return b['Ano'] - a['Ano'];
+    return a['ID'] - b['ID'];
+  });
+
+  currentPage = 1;
+  render();
+}
+
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('genreFilter').value = '';
+  document.getElementById('idiomaFilter').value = '';
+  document.getElementById('formatoFilter').value = '';
+  document.getElementById('statusFilter').value = '';
+  document.getElementById('sortFilter').value = 'id';
+  filtered = [...BOOKS].sort((a,b) => a.ID - b.ID);
+  currentPage = 1;
+  render();
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('btnGrid').classList.toggle('active', v === 'grid');
+  document.getElementById('btnList').classList.toggle('active', v === 'list');
+  document.getElementById('listHeaderRow').style.display = v === 'list' ? 'grid' : 'none';
+  render(false);
+}
+
+function render(scrollTop = true) {
+  const container = document.getElementById('books-container');
+  container.className = currentView;
+
+  const total = filtered.length;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  currentPage = Math.min(currentPage, pages);
+
+  const slice = filtered.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+  document.getElementById('resultCount').textContent =
+    total === BOOKS.length ? `${total} registros no acervo` : `${total} resultado${total !== 1 ? 's' : ''} encontrado${total !== 1 ? 's' : ''}`;
+
+  if (!slice.length) {
+    container.innerHTML = '<div class="empty-state"><p>Nenhuma obra encontrada com esses critérios.</p></div>';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  container.innerHTML = slice.map(b => currentView === 'grid' ? cardHTML(b) : rowHTML(b)).join('');
+  renderPagination(pages);
+  if (scrollTop) { const sc = document.querySelector('.results-scroll'); if (sc) sc.scrollTop = 0; }
+}
+
+function formatYear(ano) {
+  return ano < 0 ? `${Math.abs(ano)} a.C.` : ano;
+}
+
+function cardHTML(b) {
+  const color = GENRE_COLORS[b['Gênero']] || '#c8813a';
+  const statusCls = b.Status === 'Disponível' ? 'disponivel' : 'emprestado';
+  return `
+  <div class="book-card" style="--genre-color:${color}" onclick="openModal(${b.ID})">
+    <div class="book-spine"></div>
+    <div class="book-body">
+      <span class="book-year">${formatYear(b['Ano'])}</span>
+      <div class="book-title">${b['Título']}</div>
+      <div class="book-author">${b['Autor']}</div>
+      <div class="book-meta">
+        <span class="tag tag-genre">${b['Gênero']}</span>
+        <span class="tag tag-formato">${b['Formato']}</span>
+      </div>
+      <div class="status-badge ${statusCls}">${b['Status']}</div>
+    </div>
+  </div>`;
+}
+
+function rowHTML(b) {
+  const color = GENRE_COLORS[b['Gênero']] || '#c8813a';
+  const statusCls = b.Status === 'Disponível' ? 'disponivel' : 'emprestado';
+  return `
+  <div class="book-row" style="--genre-color:${color}" onclick="openModal(${b.ID})">
+    <div>
+      <div class="book-title">${b['Título']}</div>
+      <div class="book-author">${b['Autor']}</div>
+    </div>
+    <span class="tag tag-genre">${b['Gênero']}</span>
+    <span class="tag tag-idioma">${b['Idioma']}</span>
+    <span class="tag tag-formato">${b['Formato']}</span>
+    <span style="font-size:.85rem;color:#8a6030;">${formatYear(b['Ano'])}</span>
+    <div class="status-badge ${statusCls}">${b['Status']}</div>
+  </div>`;
+}
+
+function renderPagination(pages) {
+  const pg = document.getElementById('pagination');
+  if (pages <= 1) { pg.innerHTML = ''; return; }
+  const btns = [];
+  btns.push(`<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`);
+  for (let i=1; i<=pages; i++) {
+    if (pages > 8 && Math.abs(i - currentPage) > 2 && i !== 1 && i !== pages) {
+      if (i === 2 || i === pages-1) btns.push(`<span style="color:rgba(200,129,58,0.4);padding:0 .3rem">…</span>`);
+      continue;
+    }
+    btns.push(`<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`);
+  }
+  btns.push(`<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>›</button>`);
+  pg.innerHTML = btns.join('');
+}
+
+function goPage(p) {
+  currentPage = p;
+  render(false);
+  const sc = document.querySelector('.results-scroll');
+  if (sc) sc.scrollTop = 0;
+}
+
+function openModal(id) {
+  const b = BOOKS.find(x => x.ID === id);
+  if (!b) return;
+  const color = GENRE_COLORS[b['Gênero']] || '#c8813a';
+  document.getElementById('modalSpine').style.background = color;
+  document.getElementById('modalBox').style.setProperty('--modal-color', color);
+  document.getElementById('modalId').textContent = `ID #${b.ID}`;
+  document.getElementById('modalTitle').textContent = b['Título'];
+  document.getElementById('modalAuthor').textContent = b['Autor'];
+  document.getElementById('modalGenre').textContent = b['Gênero'];
+  document.getElementById('modalIdioma').textContent = b['Idioma'];
+  document.getElementById('modalFormato').textContent = b['Formato'];
+  document.getElementById('modalAno').textContent = formatYear(b['Ano']);
+  document.getElementById('modalFonte').textContent = b['Fonte'];
+  const sc = b.Status === 'Disponível' ? 'disponivel' : 'emprestado';
+  document.getElementById('modalStatus').innerHTML = `<span class="status-badge ${sc}">${b.Status}</span>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modalOverlay').classList.remove('open');
+});
+</script>
+</body>
+</html>
